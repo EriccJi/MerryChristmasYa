@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#0a1224" />
     <meta
       name="description"
-      content="CHRISTMAS AFTERGLOW V3.0 — A Little Christmas Surprise for a Good Friend. 进入即播放圣诞歌单，纯静态独立版，可部署到 GitHub Pages。"
+      content="CHRISTMAS AFTERGLOW V3.6 — A Little Christmas Surprise for a Good Friend. 进入即播放圣诞歌单，纯静态独立版，可部署到 GitHub Pages。"
     />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1224'/%3E%3Cpath d='M32 8l6.2 16.6L56 26l-13.8 11.4L46.4 55 32 45.2 17.6 55l4.2-17.6L8 26l17.8-1.4z' fill='%23d5b46a'/%3E%3C/svg%3E" />
     <title>CHRISTMAS AFTERGLOW</title>
@@ -574,6 +574,389 @@
       body[data-ca-scene="gift"] section div[role="dialog"] button {
         text-shadow: none;
       }
+
+      /* V3.5 挂件纯 HTML/CSS 渲染：V3.2–V3.4 的 SVG 注入方案在
+         用户内联预览里三次都不显示（干净浏览器正常），这次挂件
+         改为纯 div + 径向渐变玻璃/香槟金属质感，由粒子脚本
+         （particle-tree 脚本，已证明能在该预览运行）用
+         createElement 追加进原挂件按钮内部，样式写在这里 head
+         （已证明能在该预览生效）。不用 SVG 注入、不用 innerHTML
+         替换原节点：原 SVG 仍在 DOM 里，仅在 CSS 挂件存在时
+         隐藏，任一环节失败都退回原扁平挂件，绝不空白。挂件随
+         按钮的逐帧 3D 投影移动/缩放/变淡，按钮 z-index 10–20
+         高于粒子 Canvas（z-1）、低于弹窗（z-90）。 */
+      button.ca-orn-css svg,
+      .ca-orn-css-dialog > svg { display: none !important; }
+      .ca-orn-css-art {
+        position: relative;
+        z-index: 5;
+        display: block;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: none;
+        transition: filter 0.35s ease;
+        animation: ca-orn-css-float 6.4s ease-in-out infinite alternate;
+      }
+      .ca-orn-css--bow { animation-duration: 7.2s; }
+      .ca-orn-css--bell, .ca-orn-css--secret-bell { animation-duration: 5.6s; }
+      @keyframes ca-orn-css-float {
+        from { transform: translateY(0.6px); }
+        to { transform: translateY(-1.4px); }
+      }
+      .ca-orn-css-art > div { position: absolute; pointer-events: none; }
+      @media (hover: hover) {
+        button.ca-orn-css:hover .ca-orn-css-art { filter: brightness(1.13); }
+      }
+      /* 已找到对勾徽章始终在挂件之上 */
+      button.ca-orn-css > span.absolute { z-index: 30; }
+      /* 挂绳 + 吊环 */
+      .ca-o-hang {
+        left: 50%; top: 0; width: 2px; height: 13%;
+        transform: translateX(-50%);
+        background: linear-gradient(#c9a45c, #e8cf96);
+        border-radius: 2px;
+      }
+      .ca-o-hang::after {
+        content: ""; position: absolute; left: 50%; top: calc(100% - 2px);
+        width: 7px; height: 7px; box-sizing: border-box;
+        transform: translateX(-50%);
+        border: 1.5px solid #e8cf96; border-radius: 50%;
+      }
+      .ca-orn-css--secret-bell .ca-o-hang { background: linear-gradient(#8fa9b8, #c7d6df); }
+      .ca-orn-css--secret-bell .ca-o-hang::after { border-color: #c7d6df; }
+      /* 玻璃彩球：径向渐变球体 + 高光 + 内部金粒 + 树光反弹 */
+      .ca-orn-css--ball-red .ca-o-body,
+      .ca-orn-css--ball-gold .ca-o-body {
+        left: 50%; top: 21%; width: 82%; aspect-ratio: 1;
+        transform: translateX(-50%);
+        border-radius: 50%;
+        border: 1px solid rgba(255, 233, 184, 0.85);
+        box-shadow:
+          inset -6px -8px 14px rgba(0, 0, 0, 0.35),
+          inset 4px 6px 10px rgba(255, 255, 255, 0.18),
+          inset 0 -11px 14px rgba(72, 190, 120, 0.32),
+          0 4px 10px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+      }
+      .ca-orn-css--ball-red .ca-o-body::before,
+      .ca-orn-css--ball-gold .ca-o-body::before {
+        content: ""; position: absolute; left: 13%; top: 9%;
+        width: 36%; height: 46%; border-radius: 50%;
+        transform: rotate(-18deg);
+        background: radial-gradient(ellipse, rgba(255,255,255,0.9), transparent 70%);
+      }
+      .ca-orn-css--ball-red .ca-o-body::after,
+      .ca-orn-css--ball-gold .ca-o-body::after {
+        content: ""; position: absolute; left: 30%; top: 64%;
+        width: 3px; height: 3px; border-radius: 50%;
+        background: #ffe3a3;
+        box-shadow: 11px 5px 0 -0.5px rgba(255,227,163,0.85),
+          17px -9px 0 -1px rgba(255,240,205,0.8),
+          -3px 11px 0 -1px rgba(255,211,130,0.75),
+          6px -16px 0 -1.2px rgba(255,240,205,0.7);
+        animation: ca-orn-css-drift 4.8s ease-in-out infinite alternate;
+      }
+      @keyframes ca-orn-css-drift {
+        from { transform: translate(0, 0); opacity: 0.55; }
+        to { transform: translate(1.5px, -2.6px); opacity: 1; }
+      }
+      .ca-o-cap {
+        left: 50%; top: 12%; width: 25%; height: 11%;
+        transform: translateX(-50%);
+        border-radius: 3px; z-index: 2;
+        border: 1px solid #f7e3ae;
+        background: repeating-linear-gradient(90deg,
+          #8a6428 0 2px, #e8cf96 2px 4px, #c9a45c 4px 6px);
+      }
+      /* 蝴蝶结：深红缎面双环 + 金边 + 飘带 + 香槟结心 */
+      .ca-o-loop-l, .ca-o-loop-r {
+        top: 5%; width: 47%; height: 54%;
+        border: 1.5px solid #f0d8a0;
+        box-shadow: inset -4px -5px 9px rgba(0,0,0,0.3),
+          inset 3px 4px 7px rgba(255,255,255,0.16),
+          0 3px 8px rgba(0,0,0,0.32);
+        overflow: hidden;
+      }
+      .ca-o-loop-l {
+        left: 1%; transform: rotate(-14deg);
+        border-radius: 62% 42% 56% 48% / 58% 62% 38% 42%;
+      }
+      .ca-o-loop-r {
+        right: 1%; transform: rotate(14deg);
+        border-radius: 42% 62% 48% 56% / 62% 58% 42% 38%;
+        background: radial-gradient(ellipse at 62% 32%, #e08a7a, #9c2b33 62%, #63141d);
+      }
+      .ca-o-loop-l::before, .ca-o-loop-r::before {
+        content: ""; position: absolute; left: 16%; top: 12%;
+        width: 52%; height: 40%; border-radius: 50%;
+        transform: rotate(-16deg);
+        background: radial-gradient(ellipse, rgba(255,220,200,0.55), transparent 70%);
+      }
+      .ca-o-tail-l, .ca-o-tail-r {
+        top: 46%; width: 27%; height: 52%;
+        background: linear-gradient(#9c2b33, #63141d);
+        clip-path: polygon(0 0, 100% 0, 86% 100%, 50% 76%, 14% 100%);
+      }
+      .ca-o-tail-l { left: 13%; transform: rotate(7deg); }
+      .ca-o-tail-r { right: 13%; transform: rotate(-7deg); }
+      .ca-orn-css--bow .ca-o-knot {
+        left: 50%; top: 29%; width: 21%; height: 31%;
+        transform: translateX(-50%); z-index: 2;
+        border-radius: 34%;
+        border: 1px solid #fff0c4;
+        background: linear-gradient(155deg, #f4dc9e, #c99b45 60%, #8a6428);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      }
+      .ca-orn-css--bow .ca-o-knot::after {
+        content: ""; position: absolute; left: 50%; top: 50%;
+        width: 58%; aspect-ratio: 1; transform: translate(-50%, -50%);
+        background: #fff6dd;
+        clip-path: polygon(50% 0, 62% 35%, 98% 35%, 68% 57%, 79% 91%,
+          50% 70%, 21% 91%, 32% 57%, 2% 35%, 38% 35%);
+      }
+      /* 铃铛：香槟金属（银铃为冷银）+ 高光带 + 铃口 + 铃舌 */
+      .ca-orn-css--bell .ca-o-body,
+      .ca-orn-css--secret-bell .ca-o-body {
+        left: 50%; top: 25%; width: 74%; height: 57%;
+        transform: translateX(-50%);
+        border-radius: 48% 48% 42% 42% / 68% 68% 26% 26%;
+        border: 1px solid rgba(255, 233, 184, 0.9);
+        box-shadow: inset -5px -6px 10px rgba(0,0,0,0.28),
+          inset 4px 5px 8px rgba(255,255,255,0.35),
+          inset 0 -8px 11px rgba(72,190,120,0.22),
+          0 4px 9px rgba(0,0,0,0.32);
+        overflow: hidden;
+      }
+      .ca-orn-css--secret-bell .ca-o-body { border-color: rgba(234,244,250,0.9); }
+      .ca-orn-css--bell .ca-o-body::before,
+      .ca-orn-css--secret-bell .ca-o-body::before {
+        content: ""; position: absolute; left: 15%; top: 10%;
+        width: 21%; height: 74%; border-radius: 50%;
+        background: linear-gradient(rgba(255,255,255,0.8), transparent 85%);
+      }
+      .ca-orn-css--bell .ca-o-body::after,
+      .ca-orn-css--secret-bell .ca-o-body::after {
+        content: ""; position: absolute; left: 38%; top: 58%;
+        width: 4px; height: 4px; border-radius: 50%;
+        background: rgba(255,246,221,0.95);
+        box-shadow: 9px 1px 0 -0.5px rgba(255,246,221,0.85),
+          -14px -12px 0 -1px rgba(255,240,205,0.6);
+      }
+      .ca-o-rim {
+        left: 50%; top: 76%; width: 86%; height: 9%;
+        transform: translateX(-50%); z-index: 2;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #7d5a20, #f7e3ae 35%, #d9ae5c 60%, #7d5a20);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      }
+      .ca-orn-css--secret-bell .ca-o-rim {
+        background: linear-gradient(90deg, #546a78, #eef6fb 35%, #a9bfcc 60%, #546a78);
+      }
+      .ca-o-clapper {
+        left: 50%; top: 85%; width: 21%; aspect-ratio: 1;
+        transform: translateX(-50%);
+        border-radius: 50%;
+        border: 1px solid #ffe9b8;
+        background: radial-gradient(circle at 35% 30%, #e08a7a, #a52f33 65%, #63141d);
+      }
+      .ca-orn-css--secret-bell .ca-o-clapper {
+        background: radial-gradient(circle at 35% 30%, #fff3d0, #d9ae5c 65%, #8a6428);
+      }
+      /* 礼物盒：祖母绿盒身 + 香槟丝带十字 + 盒盖 + 光丝蝴蝶结 */
+      .ca-o-box {
+        left: 8%; top: 35%; width: 84%; height: 59%;
+        border-radius: 9%;
+        border: 1px solid #e8cf96;
+        box-shadow: inset -5px -7px 11px rgba(0,0,0,0.32),
+          inset 4px 5px 9px rgba(255,255,255,0.14),
+          inset 0 -9px 12px rgba(72,190,120,0.25),
+          0 4px 9px rgba(0,0,0,0.32);
+        overflow: hidden;
+      }
+      .ca-o-box::before {
+        content: ""; position: absolute; left: 50%; top: 0;
+        width: 15%; height: 100%; transform: translateX(-50%);
+        background: linear-gradient(90deg, #a37f3a, #f4dc9e 45%, #e6c276 62%, #a37f3a);
+      }
+      .ca-o-box::after {
+        content: ""; position: absolute; left: 0; top: 40%;
+        width: 100%; height: 14%;
+        background: linear-gradient(#a37f3a, #f4dc9e 45%, #e6c276 62%, #a37f3a);
+      }
+      .ca-o-lid {
+        left: 3%; top: 25%; width: 94%; height: 17%; z-index: 2;
+        border-radius: 6px;
+        border: 1px solid #f0d8a0;
+        background: linear-gradient(155deg, #2f7d53, #1c5c3a 65%, #123c27);
+        box-shadow: inset 0 1px 0 rgba(205,238,218,0.55), 0 2px 5px rgba(0,0,0,0.28);
+        overflow: hidden;
+      }
+      .ca-o-lid::before {
+        content: ""; position: absolute; left: 50%; top: 0;
+        width: 13.5%; height: 100%; transform: translateX(-50%);
+        background: linear-gradient(90deg, #a37f3a, #f4dc9e 45%, #e6c276 62%, #a37f3a);
+      }
+      .ca-o-bow-l, .ca-o-bow-r {
+        top: 1%; width: 35%; height: 25%; z-index: 3;
+        border: 2.5px solid #f4dc9e; border-radius: 50%;
+        background: rgba(217, 174, 92, 0.26);
+      }
+      .ca-o-bow-l { left: 11%; transform: rotate(-18deg); }
+      .ca-o-bow-r { right: 11%; transform: rotate(18deg); }
+      .ca-orn-css--gift .ca-o-knot {
+        left: 50%; top: 11%; width: 17%; aspect-ratio: 1; z-index: 4;
+        transform: translateX(-50%);
+        border-radius: 50%;
+        border: 1px solid #fff6dd;
+        background: radial-gradient(circle at 35% 30%, #fff3d0, #d9ae5c 65%, #8a6428);
+      }
+      /* 照片挂件：金色玻璃相框 + 框内雪夜小画清晰可见 */
+      .ca-o-frame {
+        left: 6%; top: 15%; width: 88%; height: 81%;
+        border-radius: 9%;
+        border: 1px solid #ffe9b8;
+        box-shadow: inset 0 0 0 2px rgba(125,90,32,0.75),
+          inset 3px 4px 8px rgba(255,255,255,0.3),
+          0 4px 10px rgba(0,0,0,0.35);
+      }
+      .ca-o-scene {
+        position: absolute; left: 9%; top: 7%; width: 82%; height: 67%;
+        border: 1px solid #fff0c4; border-radius: 3px;
+        background: linear-gradient(#0d1b33 0 40%, #1d3a5f 40% 62%, #1a4d33 62% 100%);
+        overflow: hidden;
+      }
+      .ca-o-scene::before {
+        content: ""; position: absolute; right: 11%; top: 9%;
+        width: 24%; aspect-ratio: 1; border-radius: 50%;
+        background: radial-gradient(circle, #fff6dd 0 42%, #ffe9b8 58%, transparent 74%);
+      }
+      .ca-o-scene::after {
+        content: ""; position: absolute; left: 0; bottom: 0;
+        width: 100%; height: 54%;
+        background: linear-gradient(#24583f, #0d2f20);
+        clip-path: polygon(0 100%, 0 58%, 28% 16%, 45% 50%, 62% 24%, 100% 64%, 100% 100%);
+      }
+      .ca-o-frame::after {
+        content: ""; position: absolute; left: 9%; top: 7%;
+        width: 82%; height: 67%; border-radius: 3px;
+        background: linear-gradient(112deg, transparent 32%,
+          rgba(255,255,255,0.17) 46%, transparent 60%);
+        pointer-events: none;
+      }
+      .ca-o-caption {
+        position: absolute; left: 50%; bottom: 5%;
+        width: 54%; height: 7%; transform: translateX(-50%);
+        border-radius: 999px; background: #fff4d6;
+      }
+      .ca-o-caption::after {
+        content: ""; position: absolute; left: 50%; top: 50%;
+        width: 62%; height: 2px; transform: translate(-50%, -50%);
+        border-radius: 2px; background: #8a6428;
+      }
+      /* 光晕 + 周围微粒：暖金核心 + 树体绿光，强度随螺旋光带
+         呼应（--ca-orn-echo）与深度（--ca-orn-depth）由粒子
+         脚本逐帧写入按钮 */
+      button.ca-orn-btn { --ca-orn-echo: 0; --ca-orn-depth: 1; }
+      button.ca-orn-btn::before {
+        content: ""; position: absolute; inset: -26% -20%;
+        border-radius: 50%; pointer-events: none; z-index: 0;
+        background:
+          radial-gradient(circle at 50% 52%, rgba(255,224,160,0.42),
+            rgba(214,174,87,0.17) 44%, transparent 70%),
+          radial-gradient(circle at 26% 80%, rgba(72,190,120,0.24), transparent 56%),
+          radial-gradient(circle at 76% 22%, rgba(255,240,205,0.19), transparent 52%);
+        opacity: calc(0.55 + var(--ca-orn-echo) * 0.45);
+        transition: opacity 0.45s ease;
+        animation: ca-orn-css-breathe 5.6s ease-in-out infinite alternate;
+      }
+      @keyframes ca-orn-css-breathe {
+        from { transform: scale(0.95); }
+        to { transform: scale(1.05); }
+      }
+      button.ca-orn-btn::after {
+        content: ""; position: absolute; inset: -24% -18%;
+        pointer-events: none; z-index: 0;
+        background-image:
+          radial-gradient(circle at 14% 28%, rgba(255,227,163,0.95) 0 1.4px, transparent 3px),
+          radial-gradient(circle at 86% 18%, rgba(140,230,170,0.9) 0 1.3px, transparent 2.8px),
+          radial-gradient(circle at 74% 82%, rgba(255,240,205,0.95) 0 1.4px, transparent 3px),
+          radial-gradient(circle at 22% 88%, rgba(255,211,130,0.85) 0 1.2px, transparent 2.6px),
+          radial-gradient(circle at 92% 56%, rgba(140,230,170,0.75) 0 1.1px, transparent 2.4px);
+        opacity: calc(0.35 + var(--ca-orn-depth) * 0.35 + var(--ca-orn-echo) * 0.3);
+        transition: opacity 0.45s ease;
+        animation: ca-orn-css-motes 9s ease-in-out infinite alternate;
+      }
+      @keyframes ca-orn-css-motes {
+        from { transform: translateY(2px) rotate(-2deg); }
+        to { transform: translateY(-3px) rotate(2.5deg); }
+      }
+      @media (hover: hover) {
+        button.ca-orn-btn:hover::before,
+        button.ca-orn-btn:hover::after { opacity: 1; }
+      }
+      button.ca-orn-btn:focus-visible::before,
+      button.ca-orn-btn:active::before { opacity: 1; }
+      /* 银铃 Secret Message：同材质、更冷更暗，保持低调 */
+      button.ca-orn-btn--secret::before {
+        inset: -22% -17%;
+        background:
+          radial-gradient(circle at 50% 52%, rgba(210,232,246,0.32),
+            rgba(160,190,212,0.13) 44%, transparent 70%),
+          radial-gradient(circle at 28% 80%, rgba(72,190,120,0.15), transparent 56%);
+        opacity: calc(0.4 + var(--ca-orn-echo) * 0.35);
+      }
+      button.ca-orn-btn--secret::after {
+        inset: -20% -15%;
+        background-image:
+          radial-gradient(circle at 16% 26%, rgba(223,234,242,0.85) 0 1.2px, transparent 2.6px),
+          radial-gradient(circle at 84% 22%, rgba(140,230,170,0.6) 0 1.1px, transparent 2.4px),
+          radial-gradient(circle at 72% 84%, rgba(255,227,163,0.6) 0 1.1px, transparent 2.4px);
+        opacity: calc(0.3 + var(--ca-orn-depth) * 0.3 + var(--ca-orn-echo) * 0.25);
+      }
+      @media (hover: hover) {
+        button.ca-orn-btn--secret:hover::before { opacity: 0.8; }
+      }
+      /* 树顶星恢复克制尺寸、不遮标题：原星 58px 在大舞台上压住
+         标题副文案，收至 46px；舞台与标题间留 16px（fitStage
+         按实测 top 收缩舞台，树体完整保留）；标题层级高于舞台
+         且不挡点击，任何视口下文字都不会被星星盖住。 */
+      button[aria-label="点亮树顶星星"] > span {
+        width: 46px; height: 46px;
+      }
+      button[aria-label="点亮树顶星星"] > span > svg {
+        width: 46px; height: 46px; display: block;
+      }
+      div:has(> button[aria-label="点亮树顶星星"]) { margin-top: 16px; }
+      section:has(button[aria-label="点亮树顶星星"]) h2,
+      section:has(button[aria-label="点亮树顶星星"]) h2 + p {
+        position: relative;
+        z-index: 30;
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ca-orn-css-art,
+        button.ca-orn-btn::before, button.ca-orn-btn::after,
+        .ca-orn-css--ball-red .ca-o-body::after,
+        .ca-orn-css--ball-gold .ca-o-body::after { animation: none; }
+        button.ca-orn-btn::before { opacity: 0.6; }
+        button.ca-orn-btn--secret::before { opacity: 0.45; }
+      }
+
+      /* V3.6 Golden Particle Star：树顶星改由粒子 Canvas 绘制立体
+         切面星体（前后凸面 + 侧壁厚度 + 表面/内部金粒子 + 分层
+         呼吸光晕 + 星尘 + 树尖暖光），随树体 yaw/pitch 360° 旋转，
+         背面同样是完整星体；灯光模式联动（Golden 暖金 / Aurora
+         青绿反射 / Starlight 香槟星尘 / Explosion 琥珀略亮），
+         Customizer 星色/发光同步。原星星按钮位置、尺寸与点击
+         （灯光秀）全部保留，平面 SVG 只在粒子星成功绘制后由脚本
+         加 .ca-star-particle 隐藏（内联样式双保险），任一环节
+         失败立即恢复原星，绝不空白。星体半径约舞台宽 6.8%，
+         顶尖只到舞台上沿、不遮标题，下方两角嵌进树尖。 */
+      button.ca-star-particle > span > svg {
+        opacity: 0 !important;
+        visibility: hidden !important;
+      }
+      button[aria-label="点亮树顶星星"] { cursor: pointer; }
     </style>
   </head>
   <body>
@@ -680,8 +1063,26 @@
          无结团空洞、密度子集仍均匀）、螺旋光带按弧长采样（底部不再
          稀疏、顶部不再成团）、粒子尺寸随高度分级、四种灯光模式光带
          强度拉开区分（Golden 光带主导/Starlight 树顶星主导）、树顶星
-         补斜向光芒；脚本改名 particle-tree-v28.js 防缓存 -->
-    <script defer src="assets/particle-tree-v28.js"></script>
+         补斜向光芒；脚本改名 particle-tree-v28.js 防缓存。
+         V3.2 挂件材质精修：粒子树逐帧把深度与金色螺旋光带呼应
+         （--ca-orn-depth/--ca-orn-echo）写到挂件按钮，供挂件光晕
+         读取，投影/点击/层级不变。
+         V3.5 挂件换纯 HTML/CSS div 渲染（见 head 内 V3.5 样式）：
+         V3.2–V3.4 三版 SVG 注入在用户内联预览里始终不显示，
+         这次由本脚本（预览里已证明能运行的粒子/投影通道）用
+         createElement 把玻璃球/蝴蝶结/铃铛/礼物盒/相框 div
+         追加进原挂件按钮，样式在 head（预览里已证明生效的
+         通道），不用 SVG 注入、不用 innerHTML 替换原节点；
+         树顶星收至 46px 并与标题拉开、不再遮字。
+         V3.6 Golden Particle Star：树顶平面星升级为同一粒子
+         Canvas 内的立体黄金粒子星（切面星体/侧壁厚度/表面与
+         内部金粒子/分层呼吸光晕/星尘/树尖暖光），随 360° 旋转
+         正面、侧面、背面均成立，灯光四模式与 Customizer 联动，
+         点击灯光秀、Free/Cinematic/Customizer 不变；原星图标
+         只在粒子星绘制成功后隐藏，失败自动恢复。脚本改名
+         particle-tree-v34.js 防 WebView 缓存旧版。只预览，
+         未部署 -->
+    <script defer src="assets/particle-tree-v34.js"></script>
     <!-- V2.5 Wonderland Journey：六场景整合成可自由探索的圣诞小世界。
          底部「✦ Wonderland 地图」打开童话插画地图（雪夜之门/星光松林/
          礼物小屋/来信邮局/许愿山丘/金色星亭，积雪小屋松树暖光+蜿蜒
