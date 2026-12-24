@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#0a1224" />
     <meta
       name="description"
-      content="CHRISTMAS AFTERGLOW V2.8 — A Little Christmas Surprise for a Good Friend. 进入即播放圣诞歌单，纯静态独立版，可部署到 GitHub Pages。"
+      content="CHRISTMAS AFTERGLOW V3.0 — A Little Christmas Surprise for a Good Friend. 进入即播放圣诞歌单，纯静态独立版，可部署到 GitHub Pages。"
     />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1224'/%3E%3Cpath d='M32 8l6.2 16.6L56 26l-13.8 11.4L46.4 55 32 45.2 17.6 55l4.2-17.6L8 26l17.8-1.4z' fill='%23d5b46a'/%3E%3C/svg%3E" />
     <title>CHRISTMAS AFTERGLOW</title>
@@ -365,6 +365,215 @@
           padding-top: 10px; padding-bottom: 10px;
         }
       }
+
+      /* V3.0 Final Moment 结尾幕精修：安静温暖的圣诞夜。
+         只作用于已解锁的结尾幕（带「再看一次」按钮的 section），
+         文案/署名/按钮行为/入场时序全部不变。午夜蓝 + 暖金，
+         主祝福象牙白衬线均衡断行（不再孤词落单），次级祝福
+         降字号与亮度，小字与署名依次退后；星星外加一圈缓慢
+         呼吸的烛光色晕；全站雪花层在本幕降密度（主包）并
+         压暗透明度，雪只在文字之后轻轻落。 */
+      body[data-ca-scene="final"] canvas[class*="z-30"] {
+        opacity: 0.5;
+        transition: opacity 1.4s ease;
+      }
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:first-child {
+        background:
+          radial-gradient(ellipse 62% 46% at 50% 34%, rgba(255, 196, 110, 0.16), transparent 68%),
+          radial-gradient(ellipse 90% 42% at 50% 112%, rgba(188, 208, 238, 0.13), transparent 70%),
+          radial-gradient(ellipse 120% 90% at 50% 42%, transparent 55%, rgba(3, 7, 17, 0.55) 100%),
+          linear-gradient(180deg, #050b1a 0%, #0c1730 58%, #101d36 100%) !important;
+      }
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) {
+        max-width: 880px;
+        padding-top: 64px;
+        padding-bottom: 104px;
+      }
+      /* 中央金星：尺寸随屏宽收放 + 烛光色晕缓慢呼吸 */
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:first-child::before {
+        content: "";
+        position: absolute;
+        inset: -52% -68%;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(circle at 50% 50%,
+          rgba(255, 205, 130, 0.21) 0%, rgba(255, 190, 105, 0.09) 45%,
+          transparent 72%);
+        animation: ca-final-halo 6.5s ease-in-out infinite alternate;
+      }
+      @keyframes ca-final-halo {
+        from { opacity: 0.55; transform: scale(0.94); }
+        to { opacity: 0.95; transform: scale(1.06); }
+      }
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:first-child > svg {
+        width: clamp(98px, 24vw, 128px);
+        height: auto;
+      }
+      /* 主祝福：优雅衬线、均衡断行、舒展行宽 */
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > p:nth-of-type(1) {
+        margin-top: clamp(30px, 5.5vh, 46px);
+        max-width: 15.5em;
+        font-size: clamp(30px, 4.6vw, 44px);
+        line-height: 1.3;
+        letter-spacing: 0.01em;
+        color: #f7f0de;
+        text-wrap: balance;
+        text-shadow: 0 2px 26px rgba(4, 8, 20, 0.6);
+        transition-duration: 1500ms;
+        transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+      }
+      /* 次级祝福：更小、更柔的浅金 */
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > p:nth-of-type(2) {
+        margin-top: 20px;
+        max-width: 30em;
+        font-size: clamp(20px, 2.9vw, 27px);
+        line-height: 1.5;
+        color: rgba(233, 207, 150, 0.92);
+        text-wrap: balance;
+        text-shadow: 0 2px 22px rgba(4, 8, 20, 0.6);
+        transition-duration: 1500ms;
+        transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+      }
+      /* 收尾块：金色细线 + 菱形星点作仪式分隔，随署名一同淡入 */
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child {
+        position: relative;
+        margin-top: clamp(32px, 5.5vh, 48px);
+        transition-duration: 1500ms;
+        transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+      }
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child::before {
+        content: "";
+        display: block;
+        width: min(190px, 46vw);
+        height: 1px;
+        margin: 0 auto 27px;
+        background: linear-gradient(90deg, transparent,
+          rgba(214, 174, 87, 0.55) 50%, transparent);
+      }
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child::after {
+        content: "";
+        position: absolute;
+        top: -2.5px;
+        left: 50%;
+        width: 6px;
+        height: 6px;
+        transform: translateX(-50%) rotate(45deg);
+        background: #e8cf96;
+        box-shadow: 0 0 10px rgba(232, 207, 150, 0.8);
+      }
+      /* 小字说明与署名：退后但清晰 */
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child > p:nth-of-type(1) {
+        font-size: 15px;
+        letter-spacing: 0.05em;
+        color: rgba(199, 210, 226, 0.78);
+        text-wrap: balance;
+      }
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child > p:nth-of-type(2) {
+        margin-top: 12px;
+        font-size: 21px;
+        letter-spacing: 0.03em;
+        color: #f0e4c4;
+      }
+      /* 底部按钮：金色细边 + 星光玻璃，与主题协调 */
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child > div {
+        margin-top: 32px;
+        gap: 12px;
+      }
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child button {
+        padding: 11px 24px;
+        font-size: 13.5px;
+        letter-spacing: 0.16em;
+        color: #f2e8cd;
+        border: 1px solid rgba(214, 174, 87, 0.42);
+        background: linear-gradient(180deg,
+          rgba(30, 43, 68, 0.55), rgba(14, 23, 42, 0.68));
+        box-shadow:
+          inset 0 1px 0 rgba(243, 240, 232, 0.10),
+          0 10px 28px rgba(3, 7, 17, 0.45);
+        transition: transform 0.35s ease, border-color 0.35s ease,
+          background-color 0.35s ease, box-shadow 0.35s ease, filter 0.35s ease;
+      }
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) button[aria-label="再看一次最终惊喜"] {
+        border-color: rgba(214, 174, 87, 0.62);
+        background: linear-gradient(180deg,
+          rgba(214, 174, 87, 0.16), rgba(214, 174, 87, 0.06));
+      }
+      @media (hover: hover) {
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child button:hover {
+          transform: translateY(-1px);
+          border-color: rgba(236, 210, 143, 0.85);
+          box-shadow:
+            inset 0 1px 0 rgba(243, 240, 232, 0.14),
+            0 14px 34px rgba(3, 7, 17, 0.5),
+            0 0 22px rgba(214, 174, 87, 0.20);
+        }
+      }
+      body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child button:active {
+        transform: scale(0.97);
+      }
+      /* 手机横屏：整幕收紧，不被顶/底栏挤压 */
+      @media (orientation: landscape) and (max-height: 500px) {
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) {
+          padding-top: 44px;
+          padding-bottom: 72px;
+        }
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:first-child > svg {
+          width: 72px;
+        }
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > p:nth-of-type(1) {
+          margin-top: 16px;
+          font-size: 27px;
+        }
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > p:nth-of-type(2) {
+          margin-top: 10px;
+          font-size: 19px;
+        }
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child {
+          margin-top: 18px;
+        }
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child::before {
+          margin-bottom: 14px;
+        }
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child > div {
+          margin-top: 18px;
+        }
+      }
+      /* 减少动态效果：完整静态画面，色晕与星星静止、文字直接呈现 */
+      @media (prefers-reduced-motion: reduce) {
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:first-child::before {
+          animation: none;
+          opacity: 0.8;
+        }
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:first-child > svg {
+          animation: none !important;
+          filter: drop-shadow(0 0 14px rgba(213, 180, 106, 0.65));
+        }
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > p,
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child {
+          transition: none;
+        }
+        body[data-ca-scene="final"] section:has(button[aria-label="再看一次最终惊喜"]) > div:nth-child(2) > div:last-child button:hover {
+          transform: none;
+        }
+      }
+
+      /* V3.1 浅底卡片去文字阴影：Wish Box 四张奶油色祝福卡
+         （健康/顺利/自由/相遇）标题与正文原带很重的深色投影——
+         源头是 V2.8 给 Gift 场景按钮加的可读性 text-shadow，
+         弹窗就渲染在该场景内，投影漏进卡面糊字。浅底纸面
+         （ca-paper：愿望卡/夸夸卡/幸运签/神秘盒小信/圣诞信）
+         与金色按钮、未翻开卡的奶油吊牌一律无文字阴影，
+         保持清晰锐利；深色背景上的场景/弹窗标题阴影保留。 */
+      .ca-paper, .ca-paper *,
+      .ca-gold-btn, .ca-gold-btn *,
+      div[role="dialog"] button[aria-label^="翻开第"] > span > span {
+        text-shadow: none !important;
+      }
+      /* 同源头收口：Gift 按钮投影只给场景里的礼物标签，
+         不再漏进弹窗内的任何按钮 */
+      body[data-ca-scene="gift"] section div[role="dialog"] button {
+        text-shadow: none;
+      }
     </style>
   </head>
   <body>
@@ -378,8 +587,12 @@
          信开头哈喽王文雅）、默认署名 EricJi（信落款与最终祝福 —— EricJi）、
          圣诞信全文换成 Eric 新信（逐字，未润色）、幸运盒删原第3支小挑战
          （对三个人说夸奖）保留其余7支；清单其余项保持不变。
-         主包改名 index-v29inline.js 防 WebView 缓存旧信。 -->
-    <script defer src="assets/index-v29inline.js"></script>
+         主包改名 index-v29inline.js 防 WebView 缓存旧信。
+         V3.0 结尾幕精修：主包仅改全站雪花密度表达式（final 幕 0.3，
+         其余场景不变），改名 index-v30inline.js 防缓存；结尾排版/
+         烛光色晕/按钮样式见 head 内 V3.0 样式，氛围粒子见
+         visual-polish-v29.js。 -->
+    <script defer src="assets/index-v30inline.js"></script>
     <!-- 粒子圣诞树：仅增强 THE CHRISTMAS TREE 场景（Canvas 粒子树 + 金色螺旋光带），
          原挂件/照片挂件/银色铃铛 Secret Message/树顶星灯光秀/进度保存全部保留；
          离开场景即暂停，移动端自动降粒子数，尊重 prefers-reduced-motion。
@@ -497,7 +710,10 @@
          V2.8 调优（不新增层）：氛围粒子减密约三分之一、雪花大小与
          透明度按景深一致、Wishing 只留星空、弹窗打开时环境粒子暂停
          （只留点击星尘）、场景切换氛围淡入不跳变；脚本改名
-         visual-polish-v28.js 防缓存 -->
-    <script defer src="assets/visual-polish-v28.js"></script>
+         visual-polish-v28.js 防缓存。
+         V3.0 结尾幕：final 配方换稀疏慢雪 + 柔和闪烁星 + 星旁
+         金色光尘慢速绕行（去掉金色聚集），烛光色晕缓慢呼吸 +
+         地平线雪夜微光；脚本改名 visual-polish-v29.js 防缓存 -->
+    <script defer src="assets/visual-polish-v29.js"></script>
   </body>
 </html>
